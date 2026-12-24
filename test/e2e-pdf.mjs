@@ -1,0 +1,17 @@
+import { start, fx, out } from './harness.mjs'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+const t = await start(), p = t.page; const tool = (x) => p.locator(`.tb[data-tool="${x}"]`).click();
+await t.open(fx('sample.pdf'), '.page .textLayer span');
+await tool('edit'); await p.locator('.textLayer span', { hasText: '年度營運報告' }).first().click(); await p.waitForSelector('.tx[contenteditable]'); assert.equal(await p.locator('.tx[contenteditable]').innerText(), '年度營運報告'); await p.keyboard.type('2026 新標題：測試'); await p.keyboard.press('Escape');
+await tool('text'); const b = await p.locator('.page').first().boundingBox(); await p.mouse.click(b.x + 550, b.y + 90); await p.keyboard.type('加註文字 Hello'); await p.keyboard.press('Escape');
+await tool('ink'); await p.mouse.move(b.x + 100, b.y + 100); await p.mouse.down(); for (let i = 0; i < 12; i++) await p.mouse.move(b.x + 100 + i * 9, b.y + 100 + (i % 2) * 25); await p.mouse.up();
+await tool('rect'); await p.mouse.move(b.x + 620, b.y + 420); await p.mouse.down(); await p.mouse.move(b.x + 780, b.y + 470, { steps: 4 }); await p.mouse.up();
+await tool('highlight'); const s = await p.locator('.textLayer span[role=presentation]', { hasText: 'English words' }).first().boundingBox(); await p.mouse.move(s.x + 2, s.y + 8); await p.mouse.down(); await p.mouse.move(s.x + s.width - 4, s.y + 8, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(200);
+const n = () => p.locator('.obj').count(); assert.equal(await n(), 5, 'five objects'); await tool('select'); await p.keyboard.press('Control+z'); await p.waitForTimeout(150); assert.equal(await n(), 4); await p.keyboard.press('Control+y'); await p.waitForTimeout(150); assert.equal(await n(), 5);
+await p.screenshot({ path: out('pdf-edit.png'), scale: 'css' });
+// page operations: rotate page 2, insert blank, move
+await p.locator('.thumb').nth(1).click(); const menu = async (label) => { await p.locator('.tb', { hasText: '頁面' }).click(); await p.locator('.menu button', { hasText: label }).click(); await p.waitForTimeout(200); await p.waitForFunction(() => !document.querySelector('.busy')); await p.waitForTimeout(400); };
+await menu('向右旋轉'); await menu('插入空白頁'); assert.equal(await p.locator('.thumb').count(), 3); await p.locator('.thumb').nth(0).click(); await menu('下移'); assert.match(await p.locator('.status').innerText(), /共 3 頁/); await p.keyboard.press('Control+z'); await p.waitForTimeout(900); await p.keyboard.press('Control+y'); await p.waitForTimeout(900);
+await t.saveAs(out('edited.pdf')); await p.waitForTimeout(300); console.log('toast', await p.locator('.toast').allTextContents(), await p.locator('.status').innerText(), t.logs.join(' | ')); assert.equal(await p.locator('.dot').count(), 0, 'clean after save'); console.log('size', fs.statSync(out('edited.pdf')).size, fs.statSync(fx('sample.pdf')).size);
+await p.keyboard.press('Control+w'); await t.open(out('edited.pdf'), '.page .textLayer span'); await p.locator('.thumb').nth(1).click(); await p.waitForTimeout(900); await p.screenshot({ path: out('pdf-reopen.png'), scale: 'css' }); const txt = await p.locator('.textLayer').allInnerTexts(); console.log(JSON.stringify(txt).slice(0, 400)); assert.match(txt.join(''), /新標題/);
+await p.keyboard.press('Control+f'); await p.keyboard.type('Hello'); await p.waitForTimeout(900); console.log('find', await p.locator('.findbar span').innerText());
+console.log(t.logs.join('\n')); await t.stop(); console.log('PDF OK');

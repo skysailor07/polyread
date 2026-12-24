@@ -1,0 +1,3 @@
+import { start, fx, out } from './harness.mjs';
+const t = await start(); await t.open(fx('sample.pptx'), '.pp-stage .slide'); for (const i of [2, 3]) { await t.page.locator('.thumb').nth(i - 1).click(); await t.page.waitForTimeout(300); await t.page.locator('.pp-stage').screenshot({ path: out(`pp${i}.png`), scale: 'css' }); }
+await t.open(fx('sample.xlsx'), '.gridfloat > *'); await t.page.screenshot({ path: out('xl.png'), scale: 'css' }); await t.open(fx('sample.docx'), '.layout-page'); await t.page.screenshot({ path: out('dx.png'), scale: 'css', clip: { x: 0, y: 0, width: 1320, height: 260 } }); console.log(t.logs.filter((l) => !/googleapis/.test(l)).join('\n')); await t.stop();

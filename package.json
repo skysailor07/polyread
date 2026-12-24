@@ -1,0 +1,75 @@
+{
+  "name": "polyread",
+  "productName": "PolyRead",
+  "version": "1.0.1",
+  "description": "閱讀與編輯 PDF、Word、Excel、PowerPoint 的 Windows 桌面程式",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "dist": "node build.mjs && electron-builder --win",
+    "test": "node test/formula.mjs && bash test/run.sh pdf xlsx pptx docx"
+  },
+  "devDependencies": {
+    "@cantoo/fontkit": "^2.0.12",
+    "@cantoo/pdf-lib": "^2.11.1",
+    "@eigenpal/docx-editor-react": "^1.9.0",
+    "@formulajs/formulajs": "^4.6.1",
+    "jszip": "^3.10.2",
+    "lucide": "^1.96.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ssf": "^0.11.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  },
+  "author": "PolyRead",
+  "license": "MIT",
+  "build": {
+    "appId": "app.polyread.desktop",
+    "productName": "PolyRead",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/main/**",
+      "dist/**",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/main/office.ps1"
+    ],
+    "electronLanguages": [
+      "zh-TW",
+      "en-US"
+    ],
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "include": "build/installer.nsh",
+      "installerLanguages": [
+        "zh_TW",
+        "en_US"
+      ],
+      "artifactName": "PolyRead-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PolyRead-Portable-${version}.${ext}",
+      "unpackDirName": true
+    }
+  }
+}
